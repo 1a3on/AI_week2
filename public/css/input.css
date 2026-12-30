@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* 設計系統：見 docs/design/design-spec.md 與 .claude/rules/design-system.md */
+@theme {
+  --color-leaf: #1e3a2e;          /* 花莖深綠：大色面、頁首頁尾 */
+  --color-leaf-light: #a9c2b2;    /* 深綠底上的次要文字 */
+  --color-rose-primary: #b02a4c;  /* 山茶紅：只給購買行動與價格 */
+  --color-rose-dark: #8c1e3b;
+  --color-rose-light: #f0b9c4;
+  --color-apricot: #94590f;
+  --color-sage: #356b4d;
+  --color-cream: #f6f7f3;         /* 冷調紙白：頁面底色 */
+  --color-blush: #f6e1e2;         /* 包裝紙粉 */
+  --color-rose-bg: #ebd3d6;
+  --color-line: #dde2da;
+  --color-text-primary: #17241e;
+  --color-text-secondary: #46544c;
+  --color-text-muted: #66726a;
+
+  --font-sans: 'Noto Sans TC', sans-serif;
+  --font-display: 'Noto Serif TC', serif;
+  --font-note: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-text-primary);
+  }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-rose-primary); outline-offset: 3px; }
+  .bg-leaf :focus-visible { outline-color: var(--color-rose-light); }
+  html { scroll-behavior: smooth; }
+  [v-cloak] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition-colors;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply bg-rose-primary text-white enabled:hover:bg-rose-dark; }
+  a.btn-primary:hover { @apply bg-rose-dark; }
+  .btn-outline { @apply border border-leaf/30 text-leaf hover:border-leaf; }
+  .btn-lg { @apply px-8 py-3.5 text-base; }
+
+  .panel { @apply rounded-lg border border-line bg-white; }
+  .page-title { @apply mb-8 font-display text-3xl font-black text-text-primary; }
+  .field-label { @apply mb-1.5 block text-sm font-medium text-text-secondary; }
+  .field { @apply w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-base transition-colors focus:border-leaf sm:text-sm; }
+  .field-error { @apply mt-1 text-xs text-rose-primary; }
+  .spinner { @apply h-8 w-8 animate-spin rounded-full border-4 border-leaf border-t-transparent; }
+
+  .stepper { @apply inline-flex items-center rounded-full border border-line bg-white; }
+  .stepper button { @apply h-10 w-10 rounded-full text-lg text-text-secondary enabled:hover:bg-cream disabled:opacity-30; }
+  .stepper span { @apply w-8 text-center text-sm tabular-nums; }
+
+  .price { @apply font-bold tabular-nums text-rose-primary; }
+}

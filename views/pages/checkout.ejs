@@ -1,0 +1,91 @@
+<div id="app" v-cloak>
+  <h1 class="page-title">結帳</h1>
+
+  <div v-if="loading" class="flex justify-center py-12">
+    <div class="spinner"></div>
+  </div>
+
+  <div v-else class="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
+    <!-- Left: Form -->
+    <div>
+      <div class="panel p-6">
+        <h2 class="mb-5 font-display text-xl font-semibold">花要送到哪裡</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="field-label">收件人姓名</label>
+            <input
+              v-model="form.recipientName"
+              type="text"
+              placeholder="請輸入收件人姓名"
+              autocomplete="name"
+              class="field"
+              :class="{ '!border-rose-primary': errors.recipientName }"
+            />
+            <p v-if="errors.recipientName" class="field-error">{{ errors.recipientName }}</p>
+          </div>
+          <div>
+            <label class="field-label">Email</label>
+            <input
+              v-model="form.recipientEmail"
+              type="email"
+              placeholder="請輸入 Email"
+              autocomplete="email"
+              class="field"
+              :class="{ '!border-rose-primary': errors.recipientEmail }"
+            />
+            <p v-if="errors.recipientEmail" class="field-error">{{ errors.recipientEmail }}</p>
+          </div>
+          <div>
+            <label class="field-label">收件地址</label>
+            <input
+              v-model="form.recipientAddress"
+              type="text"
+              placeholder="請輸入收件地址"
+              autocomplete="street-address"
+              class="field"
+              :class="{ '!border-rose-primary': errors.recipientAddress }"
+            />
+            <p v-if="errors.recipientAddress" class="field-error">{{ errors.recipientAddress }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="lg:sticky lg:top-24">
+      <div class="panel p-6">
+        <h2 class="mb-4 font-display text-xl font-semibold">訂單摘要</h2>
+        <div class="space-y-3 mb-4">
+          <div v-for="item in cartItems" :key="item.id" class="flex items-center gap-3 text-sm">
+            <img :src="item.product.image_url || 'https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=100'" alt="" class="h-14 w-12 shrink-0 rounded object-cover" />
+            <span class="flex-1 text-text-secondary">{{ item.product.name }} × {{ item.quantity }}</span>
+            <span class="text-text-primary">NT$ {{ (item.product.price * item.quantity).toLocaleString() }}</span>
+          </div>
+        </div>
+        <div class="border-t border-line pt-3 space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-text-secondary">商品小計</span>
+            <span>NT$ {{ cartTotal.toLocaleString() }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-text-secondary">運費</span>
+            <span>{{ cartTotal >= 500 ? '免運' : 'NT$ 150' }}</span>
+          </div>
+        </div>
+        <div class="border-t border-line pt-3 mt-3 flex justify-between items-center">
+          <span class="font-bold text-text-primary">總計</span>
+          <span class="price text-2xl">
+            NT$ {{ (cartTotal + (cartTotal >= 500 ? 0 : 150)).toLocaleString() }}
+          </span>
+        </div>
+        <button
+          @click="submitOrder"
+          :disabled="submitting"
+          class="btn btn-primary btn-lg mt-5 w-full"
+        >
+          {{ submitting ? '處理中...' : '確認送出訂單' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<div id="app" v-cloak>
+  <h1 class="page-title">我的訂單</h1>
+
+  <div v-if="loading" class="flex justify-center py-12">
+    <div class="spinner"></div>
+  </div>
+
+  <div v-else-if="orders.length === 0" class="panel px-6 py-16 text-center">
+    <p class="text-text-secondary mb-1">尚無訂單</p>
+    <p class="text-text-muted text-sm mb-4">快去選購喜歡的花束吧！</p>
+    <a href="/" class="btn btn-primary">去逛逛</a>
+  </div>
+
+  <div v-else class="space-y-4">
+    <a
+      v-for="order in orders"
+      :key="order.id"
+      :href="'/orders/' + order.id"
+      class="block panel p-5 transition-colors hover:border-leaf"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-sm text-text-secondary">訂單編號：{{ order.order_no }}</p>
+          <p class="text-xs text-text-muted mt-1">{{ new Date(order.created_at).toLocaleDateString('zh-TW') }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-text-primary">NT$ {{ order.total_amount.toLocaleString() }}</span>
+          <span
+            class="text-xs px-3 py-1 rounded-full font-medium"
+            :class="statusMap[order.status]?.cls || 'bg-gray-100 text-gray-600'"
+          >
+            {{ statusMap[order.status]?.label || order.status }}
+          </span>
+          <span class="text-sm text-text-muted underline underline-offset-4">查看</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>

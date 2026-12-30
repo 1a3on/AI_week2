@@ -1,0 +1,164 @@
+<div id="app" v-cloak>
+  <!-- Hero：依送禮對象挑花 -->
+  <section class="mb-10 overflow-hidden rounded-xl bg-leaf text-white">
+    <div class="grid md:grid-cols-2">
+      <div class="order-2 flex flex-col justify-center p-6 sm:p-10 md:order-1 lg:p-14">
+        <h1 class="font-display text-4xl font-black leading-tight lg:text-5xl">這束花，<br>要送給誰？</h1>
+        <p class="mt-4 max-w-md leading-relaxed text-leaf-light">當季鮮花，花藝師手工包裝。選一個場合，我們幫你配好。</p>
+
+        <div v-if="picks.length" class="mt-8" role="group" aria-label="送禮場合">
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="(pick, i) in picks"
+              :key="pick.label"
+              type="button"
+              @click="activePick = i"
+              :aria-pressed="i === activePick"
+              class="rounded-full border px-4 py-2 text-sm transition-colors"
+              :class="i === activePick ? 'border-white bg-white font-medium text-leaf' : 'border-white/30 text-white hover:border-white'"
+            >
+              {{ pick.label }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="current" class="mt-8 border-t border-white/20 pt-6" aria-live="polite">
+          <p class="font-note text-xl text-rose-light">{{ current.note }}</p>
+          <div class="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-display text-xl font-semibold">{{ current.product.name }}</h2>
+            <p class="text-2xl font-bold tabular-nums">NT$ {{ current.product.price.toLocaleString() }}</p>
+          </div>
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <button
+              type="button"
+              class="btn btn-lg bg-white text-rose-primary enabled:hover:bg-blush"
+              @click="addToCart(current.product)"
+              :disabled="current.product._adding || current.product.stock <= 0"
+            >
+              {{ current.product.stock <= 0 ? '已售完' : '加入購物車' }}
+            </button>
+            <a :href="'/products/' + current.product.id" class="text-sm underline underline-offset-4">看花束詳情</a>
+          </div>
+        </div>
+        <a v-else href="#products" class="btn btn-lg mt-8 self-start bg-white text-rose-primary">逛所有花禮</a>
+      </div>
+
+      <div class="order-1 md:order-2">
+        <img
+          :src="current ? largeImage(current.product.image_url) : 'https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=900'"
+          :alt="current ? current.product.name : '花束'"
+          class="h-72 w-full object-cover sm:h-96 md:h-full md:max-h-[40rem] md:min-h-[34rem]"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 服務承諾 -->
+  <ul class="mb-16 grid gap-px overflow-hidden rounded-lg border border-line bg-line text-center sm:grid-cols-3">
+    <li class="bg-white px-4 py-5">
+      <h3 class="font-bold">台北市區當日配送</h3>
+      <p class="mt-1 text-sm text-text-muted">限台北市區</p>
+    </li>
+    <li class="bg-white px-4 py-5">
+      <h3 class="font-bold">花藝師手工包裝</h3>
+      <p class="mt-1 text-sm text-text-muted">收到就能直接送出</p>
+    </li>
+    <li class="bg-white px-4 py-5">
+      <h3 class="font-bold">滿 NT$ 500 免運</h3>
+      <p class="mt-1 text-sm text-text-muted">未滿收運費 NT$ 150</p>
+    </li>
+  </ul>
+
+  <!-- 所有花禮 -->
+  <section id="products" class="mb-20 scroll-mt-32">
+    <h2 class="page-title">所有花禮</h2>
+
+    <div v-if="loading" class="flex justify-center py-12"><div class="spinner"></div></div>
+
+    <template v-else>
+      <div v-if="products.length === 0" class="py-12 text-center">
+        <p class="text-text-secondary">目前沒有商品</p>
+        <p class="text-sm text-text-muted">請稍後再來看看</p>
+      </div>
+
+      <div v-else class="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-6 lg:grid-cols-3">
+        <article v-for="product in products" :key="product.id" class="group flex flex-col">
+          <a :href="'/products/' + product.id" class="block">
+            <div class="relative aspect-[4/5] overflow-hidden rounded-lg bg-blush">
+              <img
+                :src="largeImage(product.image_url)"
+                :alt="product.name"
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span
+                v-if="product.stock > 0 && product.stock <= 15"
+                class="absolute left-2 top-2 rounded-full bg-white px-3 py-1 text-xs font-medium text-rose-primary"
+              >剩 {{ product.stock }} 件</span>
+            </div>
+            <h3 class="mt-3 font-display text-base font-semibold md:text-lg">{{ product.name }}</h3>
+            <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-text-muted">{{ product.description }}</p>
+          </a>
+          <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+            <p class="price text-lg">NT$ {{ product.price.toLocaleString() }}</p>
+            <button
+              type="button"
+              @click="addToCart(product)"
+              :disabled="product._adding || product.stock <= 0"
+              :aria-label="'將' + product.name + '加入購物車'"
+              class="btn btn-primary w-full sm:w-auto"
+            >
+              {{ product.stock <= 0 ? '已售完' : '加入購物車' }}
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div v-if="pagination.totalPages > 1" class="mt-10 flex justify-center gap-2">
+        <button
+          v-for="p in pagination.totalPages"
+          :key="p"
+          @click="loadProducts(p)"
+          class="h-10 w-10 rounded-full text-sm transition-colors"
+          :class="p === pagination.page ? 'bg-leaf text-white' : 'border border-line bg-white text-text-secondary hover:border-leaf'"
+        >
+          {{ p }}
+        </button>
+      </div>
+    </template>
+  </section>
+
+  <!-- 品牌故事 -->
+  <section class="mb-20 grid items-center gap-8 md:grid-cols-5 md:gap-14">
+    <img
+      src="https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=900"
+      alt="手工搭配的花束"
+      loading="lazy"
+      class="aspect-[4/3] w-full rounded-lg object-cover md:col-span-2"
+    />
+    <div class="md:col-span-3">
+      <h2 class="font-display text-3xl font-black">專心，做好一束花的感動</h2>
+      <p class="mt-5 max-w-xl leading-loose text-text-secondary">花漾生活成立於 2020 年，我們相信每一朵花都有自己的故事。透過專業花藝師的巧手，將大自然的美好帶進您的日常生活中。</p>
+      <p class="mt-5 font-note text-2xl text-rose-primary">每一束花，都是一份用心的禮物。</p>
+    </div>
+  </section>
+
+  <!-- 顧客回饋 -->
+  <section class="rounded-xl bg-blush px-6 py-12 md:px-12">
+    <h2 class="font-display text-2xl font-black">收到花的人怎麼說</h2>
+    <div class="mt-8 grid gap-8 md:grid-cols-3">
+      <figure>
+        <blockquote class="font-note text-xl leading-relaxed">花束非常漂亮，包裝精緻，送給媽媽她超開心的！配送也很準時。</blockquote>
+        <figcaption class="mt-3 text-sm text-text-secondary">小美</figcaption>
+      </figure>
+      <figure>
+        <blockquote class="font-note text-xl leading-relaxed">第二次購買了，品質一如既往的好。花材新鮮，整體搭配很有美感。</blockquote>
+        <figcaption class="mt-3 text-sm text-text-secondary">阿明</figcaption>
+      </figure>
+      <figure>
+        <blockquote class="font-note text-xl leading-relaxed">女朋友收到花束超感動！會再回購的，推薦給大家！</blockquote>
+        <figcaption class="mt-3 text-sm text-text-secondary">大衛</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
